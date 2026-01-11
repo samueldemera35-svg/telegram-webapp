@@ -26,4 +26,78 @@
     }
   </script>
 </body>
+</html><!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Telegram Mining App</title>
+
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+  <h2>Telegram Mining App</h2>
+  <p id="status">Loading...</p>
+
+  <script>
+    // STEP 1: Initialize Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // STEP 2: Get Telegram user
+    const user = tg.initDataUnsafe?.user;
+
+    if (!user) {
+      document.getElementById("status").innerText =
+        "❌ Open this app from Telegram";
+      throw new Error("Not opened from Telegram");
+    }
+
+    // STEP 3: Prepare user data
+    const telegramUser = {
+      telegram_id: String(user.id),
+      username: user.username || null
+    };
+
+    // STEP 4: Connect Supabase
+    const supabaseUrl = "YOUR_PROJECT_URL";
+const supabaseKey = "YOUR_PUBLIC_ANON_KEY";
+    const supabaseClient = supabase.createClient(
+      supabaseUrl,
+      supabaseKey
+    );
+
+    // STEP 5: Register user in database
+    async function registerUser() {
+      const { data, error } = await supabaseClient
+        .from("users")
+        .upsert(
+          {
+            telegram_id: telegramUser.telegram_id,
+            username: telegramUser.username
+          },
+          { onConflict: "telegram_id" }
+        )
+        .select()
+        .single();
+
+      if (error) {
+        document.getElementById("status").innerText =
+          "❌ Database error";
+        console.error(error);
+      } else {
+        document.getElementById("status").innerText =
+          "✅ User registered successfully";
+        console.log("User:", data);
+      }
+    }
+
+    registerUser();
+  </script>
+</body>
 </html>
