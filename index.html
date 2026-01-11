@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Telegram Web App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    button { padding: 15px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>Hello Telegram Web App 👋</h2>
+  <p id="user"></p>
+  <button onclick="sendData()">Send Data to Bot</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    document.getElementById('user').innerText =
+      `Welcome ${tg.initDataUnsafe.user.first_name}`;
+
+    function sendData() {
+      tg.sendData('Hello from Web App');
+    }
+  </script>
+</body>
+</html>
