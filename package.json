@@ -1,0 +1,15 @@
+{
+  "name": "telegram-webapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CoinMiner — a Telegram Mini App mining game with server-verified Telegram login and Postgres/Supabase persistence.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  }
+}
