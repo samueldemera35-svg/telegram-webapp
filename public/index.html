@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1424" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="CoinMiner — start a mining session, upgrade your rig and climb the leaderboard inside Telegram." />
+    <title>CoinMiner — Telegram Mini App</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  </head>
+  <body>
+    <div id="app" class="app">
+      <!-- Loading -->
+      <section id="view-loading" class="view view-center">
+        <div class="loader" aria-hidden="true"></div>
+        <p class="muted">Starting your mine…</p>
+      </section>
+
+      <!-- Telegram sign-in gate -->
+      <section id="view-gate" class="view view-center" hidden>
+        <div class="card gate-card">
+          <div class="gate-icon" aria-hidden="true">⛏</div>
+          <h1>Open CoinMiner in Telegram</h1>
+          <p id="gate-text" class="muted">
+            CoinMiner runs as a Telegram Mini App. Open it from your Telegram bot to sign in securely.
+          </p>
+          <a id="gate-bot-link" class="btn btn-primary btn-lg" target="_blank" rel="noopener" hidden></a>
+          <p id="gate-bot-hint" class="hint" hidden></p>
+          <button id="gate-retry" class="btn btn-ghost">I opened it in Telegram — try again</button>
+        </div>
+      </section>
+
+      <!-- Fatal error -->
+      <section id="view-error" class="view view-center" hidden>
+        <div class="card gate-card">
+          <div class="gate-icon" aria-hidden="true">⚠️</div>
+          <h1 id="error-title">Something went wrong</h1>
+          <p id="error-text" class="muted"></p>
+          <button id="error-retry" class="btn btn-primary btn-lg">Try again</button>
+        </div>
+      </section>
+
+      <!-- Main app -->
+      <main id="view-main" class="view main-view" hidden>
+        <header class="topbar">
+          <div class="profile">
+            <div class="avatar-wrap">
+              <img id="avatar-img" class="avatar" alt="" hidden />
+              <div id="avatar-fallback" class="avatar avatar-fallback" aria-hidden="true">M</div>
+            </div>
+            <div class="profile-text">
+              <span id="user-name" class="user-name">Miner</span>
+              <span id="user-handle" class="user-handle"></span>
+            </div>
+          </div>
+          <div class="rank-pill" title="Your leaderboard position">
+            <span class="pill-label">Rank</span>
+            <span id="rank-value" class="pill-value">—</span>
+          </div>
+        </header>
+
+        <div id="mode-banner" class="banner" hidden></div>
+
+        <!-- Balance -->
+        <section class="card bank-card" aria-label="Balance">
+          <div class="bank-label">Your balance</div>
+          <div class="bank-balance">
+            <span id="balance-value">0.00</span>
+            <span class="coin" aria-hidden="true">◎</span>
+          </div>
+          <div class="bank-rate">⛏ <span id="rate-value">600</span> coins / hour</div>
+        </section>
+
+        <!-- Mining rig arena -->
+        <section class="card mine-card" aria-label="Mining">
+          <div id="rig" class="rig">
+            <div class="ring ring-track" aria-hidden="true"></div>
+            <div class="ring ring-progress" aria-hidden="true"></div>
+            <div class="rig-core">
+              <div class="pick" aria-hidden="true">⛏</div>
+              <div class="accrued"><span id="accrued-value">0.00</span> <small>coins</small></div>
+              <div id="timer-value" class="timer">Ready to mine</div>
+            </div>
+          </div>
+          <div class="mine-actions">
+            <button id="start-btn" class="btn btn-primary btn-lg">Start mining</button>
+            <button id="claim-btn" class="btn btn-gold btn-lg" hidden>Claim</button>
+          </div>
+          <p id="mine-note" class="mine-note">Sessions run up to 4 hours. Claim anytime to collect your coins.</p>
+        </section>
+
+        <!-- Upgrade -->
+        <section class="card upgrade-card" aria-label="Mining rig upgrade">
+          <div class="panel-head">
+            <h2>Mining rig</h2>
+            <span class="level-chip">Lv <span id="level-value">1</span> / <span id="max-level">20</span></span>
+          </div>
+          <div class="rig-meta">
+            <div class="meta-block">
+              <span class="meta-label">Current</span>
+              <strong id="current-rate">600</strong><small> /hr</small>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="meta-block">
+              <span class="meta-label">Next level</span>
+              <strong id="next-rate">960</strong><small> /hr</small>
+            </div>
+          </div>
+          <button id="upgrade-btn" class="btn btn-secondary btn-block">Upgrade</button>
+          <div id="upgrade-hint" class="hint"></div>
+        </section>
+
+        <!-- Leaderboard / How it works -->
+        <section class="card board-card" aria-label="Leaderboard and rules">
+          <div class="tabs" role="tablist">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="leaderboard" id="tab-btn-leaderboard">
+              Leaderboard
+            </button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="how" id="tab-btn-how">How it works</button>
+          </div>
+
+          <div id="tab-leaderboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-leaderboard">
+            <div id="my-rank" class="my-rank" hidden></div>
+            <ol id="leader-list" class="leader-list"></ol>
+            <p id="leader-empty" class="hint" hidden>No miners yet — start mining to claim the top spot.</p>
+          </div>
+
+          <div id="tab-how" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-how" hidden>
+            <ul class="rules">
+              <li><strong>Start a session.</strong> Your rig mines coins for up to 4 hours per session.</li>
+              <li><strong>Claim anytime.</strong> Claiming collects every coin mined so far and ends the session so you can restart.</li>
+              <li><strong>Upgrade your rig.</strong> Spend coins to raise your coins-per-hour rate. Each level costs more and mines faster.</li>
+              <li><strong>Climb the leaderboard.</strong> Rankings use your current coin balance.</li>
+              <li><strong>Fair play.</strong> Sessions are timed on the server and capped at 4 hours, so offline time never runs past the cap.</li>
+            </ul>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span id="auth-badge" class="badge">Preview</span>
+          <span id="storage-badge" class="badge badge-muted">Local storage</span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
