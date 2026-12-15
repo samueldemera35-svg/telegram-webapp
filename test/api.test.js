@@ -38,7 +38,7 @@ async function createTestServer({ botToken = null, startTime = START } = {}) {
   const service = new GameService({ store, now });
   const app = createApp({ config, store, service });
   const server = await new Promise((resolve, reject) => {
-    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    const s = app.listen(0, '0.0.0.0', () => resolve(s));
     s.on('error', reject);
   });
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -393,7 +393,7 @@ test('database errors are mapped to clear, non-leaking API responses', async () 
   };
   const app = createApp({ config, store: fakeStore, service: new GameService({ store: fakeStore, now: () => START }) });
   const server = await new Promise((resolve) => {
-    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    const s = app.listen(0, '0.0.0.0', () => resolve(s));
   });
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
