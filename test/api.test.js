@@ -319,7 +319,7 @@ test('JSON persistence survives a store restart', async () => {
     await app.request('/api/mining/claim', { method: 'POST', headers: { ...PREVIEW_A, ...JSON_POST }, body: '{}' });
 
     const reloaded = await JsonStore.create(app.dataFile, { now: () => app.clock.t });
-    const { state } = await new GameService({ store: reloaded, now: () => app.clock.t }).getState({
+    const state = await new GameService({ store: reloaded, now: () => app.clock.t }).getState({
       id: 'preview_alice001',
     });
     assert.equal(state.user.balance, 300);
@@ -401,7 +401,12 @@ test('database errors are mapped to clear, non-leaking API responses', async () 
     assert.equal(response.status, 503);
     const json = await response.json();
     assert.equal(json.error.code, 'DB_SCHEMA_MISSING');
-    assert.ok(!/relation|postgres|sql/i.test(json.error.message), 'message must not leak internals');
+    assert.ok(
+      !/relation|public\.users|42P01|postgres/i.test(json.error.message) &&
+        !/stack|prisma|node_modules/i.test(json.error.message),
+      'message must not leak internals'
+    );
+    assert.match(json.error.message, /schema\.sql/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
